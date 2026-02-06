@@ -69,11 +69,13 @@ class LineChannel(BaseChannel):
         )
         self._handler = WebhookHandler(self.config.channel_secret)
 
+        # Capture the running loop for thread-safe coroutine scheduling
+        loop = asyncio.get_running_loop()
+
         # Register message event handler
         @self._handler.add(MessageEvent, message=TextMessageContent)
         def handle_text_message(event: MessageEvent) -> None:
             # Schedule async handling in the event loop
-            loop = asyncio.get_event_loop()
             asyncio.run_coroutine_threadsafe(
                 self._on_text_message(event), loop
             )
@@ -145,7 +147,11 @@ class LineChannel(BaseChannel):
         """Handle incoming text messages from LINE."""
         try:
             source = event.source
-            sender_id = getattr(source, "user_id", None) or "unknown"
+            sender_id = getattr(source, "user_id", None) if source else None
+
+            if not sender_id:
+                logger.warning("LINE message received without user_id, skipping")
+                return
 
             # Determine chat_id based on source type
             source_type = source.type if source else "user"
