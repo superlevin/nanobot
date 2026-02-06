@@ -39,12 +39,22 @@ class DiscordConfig(BaseModel):
     intents: int = 37377  # GUILDS + GUILD_MESSAGES + DIRECT_MESSAGES + MESSAGE_CONTENT
 
 
+class LineConfig(BaseModel):
+    """LINE Messaging API channel configuration."""
+    enabled: bool = False
+    channel_secret: str = ""  # Channel secret from LINE Developers Console
+    channel_access_token: str = ""  # Channel access token from LINE Developers Console
+    port: int = 8443  # Webhook server port
+    allow_from: list[str] = Field(default_factory=list)  # Allowed LINE user IDs
+
+
 class ChannelsConfig(BaseModel):
     """Configuration for chat channels."""
     whatsapp: WhatsAppConfig = Field(default_factory=WhatsAppConfig)
     telegram: TelegramConfig = Field(default_factory=TelegramConfig)
     discord: DiscordConfig = Field(default_factory=DiscordConfig)
     feishu: FeishuConfig = Field(default_factory=FeishuConfig)
+    line: LineConfig = Field(default_factory=LineConfig)
 
 
 class AgentDefaults(BaseModel):
